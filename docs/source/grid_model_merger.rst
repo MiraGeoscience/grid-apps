@@ -48,9 +48,9 @@ overlaps. The operation is performed using a weighted average of the input model
 
     \mathbf{m}_{out} = \frac{\sum_{i=1}^{N} w_i \mathbf{m}_i}{\sum_{i=1}^{N} w_i}
 
-where the weights are determined by the distance to the nearest active cell in each input grid.
+where the weights are determined by the distance to the nearest active cell in each input grid. A cosine function is used to smoothly transition the weights from 1 at the center of the input grid to 0 at the edge of its coverage.
 
 .. figure:: /images/grid_model_merger_weights.png
     :width: 800
 
-A cosine function is used to smoothly transition the weights from 1 at the center of the input grid to 0 at the edge of its coverage.
+    Example of (left) an input model and (right) the corresponding weight distribution used for blending. Cells near the center of the input grid have higher weights, while cells near the edge have lower weights.

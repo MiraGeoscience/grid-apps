@@ -221,13 +221,13 @@ For every refinement strategy, the user must specify the following parameters:
     Geoh5 entity to be used for refinement. The type of the object dictates the method of refinement.
         - **Points** -> Add concentric shells of cells around each vertices.
 
-            Uses the `refine_tree_from_points <grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_points>`_ method.
+            Uses the `refine_tree_from_points <refine_points>`_ method.
         - **Curve** -> Add concentric cylinders of cells around each segment of the curve.
 
-            Uses the `refine_tree_from_curve <grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_curve>`_ method.
+            Uses the `refine_tree_from_curve <refine_curve>`_ method.
         - **Surface** -> Refine the mesh on the faces of a triangulated surface in 3D.
 
-            Uses the `refine_tree_from_triangulation <grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_triangulation>`_ method.
+            Uses the `refine_tree_from_triangulation <refine_triangulation>`_ method.
 
 - **Levels**:
     List of integers defining the number of cells requested at each octree level.

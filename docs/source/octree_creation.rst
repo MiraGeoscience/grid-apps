@@ -221,13 +221,13 @@ For every refinement strategy, the user must specify the following parameters:
     Geoh5 entity to be used for refinement. The type of the object dictates the method of refinement.
         - **Points** -> Add concentric shells of cells around each vertices.
 
-            Uses the `refine_tree_from_points <refine_points>`_ method.
+            Uses the `refine_tree_from_points <grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_points>`_ method.
         - **Curve** -> Add concentric cylinders of cells around each segment of the curve.
 
-            Uses the `refine_tree_from_curve <refine_curve>`_ method.
+            Uses the `refine_tree_from_curve <grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_curve>`_ method.
         - **Surface** -> Refine the mesh on the faces of a triangulated surface in 3D.
 
-            Uses the `refine_tree_from_triangulation <refine_triangulation>`_ method.
+            Uses the `refine_tree_from_triangulation <grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_triangulation>`_ method.
 
 - **Levels**:
     List of integers defining the number of cells requested at each octree level.
@@ -251,7 +251,7 @@ Refine by points
 
 This method refines an octree mesh radially from the vertices of an object. It relies on the ``refine_tree_from_points`` method
 
-.. automethod:: octree_creation_app.driver.OctreeDriver.refine_tree_from_points
+.. automethod:: grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_points
 
 
 Example
@@ -275,7 +275,7 @@ Refine by curves
 
 This method refines an octree mesh along the segments of a ``Curve`` object, adding cells as concentric cylinders (tubes).
 
-.. automethod:: octree_creation_app.driver.OctreeDriver.refine_tree_from_curve
+.. automethod:: grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_curve
 
 Example
 #######
@@ -299,7 +299,7 @@ The function is used to refine an octree mesh on a triangulated surface in 3D. I
 especially useful for refining meshes along geological features, such as faults and geological contacts.
 
 
-.. automethod:: octree_creation_app.driver.OctreeDriver.refine_tree_from_triangulation
+.. automethod:: grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_triangulation
 
 Example
 #######
@@ -326,7 +326,7 @@ This strategy is useful for refining the mesh on data collected along topography
 such as gravity surveys. The additional parameter ``max_distance`` allows to limit the extent of refinement and avoid
 over-refinement in regions where the input points are sparse.
 
-.. automethod:: octree_creation_app.driver.OctreeDriver.refine_tree_from_surface
+.. automethod:: grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_surface
 
 
 Example

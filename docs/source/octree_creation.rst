@@ -44,8 +44,8 @@ There are two main sections that require inputs from the user:
 
 The entire octree creation process can be broken down into two main steps:
 
-- `Creating the base mesh (General Parameters) <mesh_creation>` that defines the outer extents, core cell and padding parameters.
-- `Refinining the grid (Optional Parameters) <refinements>` to increase the resolution of the mesh in specific regions based on a set of rules.
+- :ref:`Creating the base mesh (General Parameters) <mesh_creation>` that defines the outer extents, core cell and padding parameters.
+- :ref:`Refining the grid (Optional Parameters) <refinements>` to increase the resolution of the mesh in specific regions based on a set of rules.
 
 .. _mesh_creation:
 

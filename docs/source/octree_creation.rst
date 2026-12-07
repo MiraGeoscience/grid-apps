@@ -287,7 +287,7 @@ This results in shell of 4 cells at 25 m, surrounded by a shell of 4 cells at 50
 Refine as horizon
 ^^^^^^^^^^^^^^^^^
 
-This method refines an octree mesh along a surface layer, or horizon. It is a faster implementation then the It relies on the :meth:`~grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_triangulation` method, but it assumes the surface to be mostly horizontal (z-normal only). The surface creation relies on the ``scipy.spatial.Delaunay`` triangulation. This strategy is useful for refining the mesh on data collected along topography, such as gravity surveys. The additional parameter ``max_distance`` allows to limit the extent of refinement and avoid over-refinement in regions where the input points are sparse.
+This method refines an octree mesh along a surface layer, or horizon. It is a faster implementation than the :meth:`~grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_triangulation` method, but it assumes the surface to be mostly horizontal (z-normal only). The surface creation relies on the ``scipy.spatial.Delaunay`` triangulation. This strategy is useful for refining the mesh on data collected along topography, such as gravity surveys. The additional parameter ``max_distance`` allows to limit the extent of refinement and avoid over-refinement in regions where the input points are sparse.
 
 In the example below, the mesh is refined along horizons defined by the vertices of Points object. The parameters are as follows:
 

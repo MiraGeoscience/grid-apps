@@ -207,13 +207,13 @@ For every refinement strategy, the user must specify the following parameters:
     Geoh5 entity to be used for refinement. The type of the object dictates the method of refinement.
         - **Points** -> Add concentric shells of cells around each vertices.
 
-            Uses the :ref:`refine_tree_from_points <refine_points>` method.
+            Uses the :meth:`~grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_points` method.
         - **Curve** -> Add concentric cylinders of cells around each segment of the curve.
 
-            Uses the :ref:`refine_tree_from_curve <refine_curve>` method.
+            Uses the :meth:`~grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_curve` method.
         - **Surface** -> Refine the mesh on the faces of a triangulated surface in 3D.
 
-            Uses the :ref:`refine_tree_from_triangulation <refine_triangulation>` method.
+            Uses the :meth:`~grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_triangulation` method.
 
 - **Levels**:
     List of integers defining the number of cells requested at each octree level.
@@ -222,24 +222,24 @@ For every refinement strategy, the user must specify the following parameters:
         [1^{st}, 2^{nd}, 3^{rd}, ...]
 
 - [Optional] **Use as horizon**:
-    If checked, the object is used as an horizon with the :ref:`refine_tree_from_surface <refine_surface>` method instead of the defaul method. The vertices of the object are converted to a Delaunay surface, which is then used to refine the mesh as layers of cells below the surface.
+    If checked, the object is used as an horizon with the :meth:`~grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_surface` method instead of the default method. The vertices of the object are converted to a Delaunay surface, which is then used to refine the mesh as layers of cells below the surface.
 
     - **Maximum distance**:
         Maximum distance from the object's node to allow refinement.
         Cells are allowed to expand in size beyond this distance.
 
+
+.. _refinement_examples:
+
+Examples
+^^^^^^^^
+
 .. _refine_points:
 
 Refine by points
-^^^^^^^^^^^^^^^^
+################
 
-This method refines an octree mesh radially from the vertices of an object. It relies on the ``refine_tree_from_points`` method
-
-.. automethod:: grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_points
-
-
-Example
-#######
+This method refines an octree mesh radially from the vertices of an object. It relies on the :meth:`~grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_points` method.
 
 In the example below, the mesh is refined from the vertices of Points object. The parameters are as follows:
 
@@ -254,14 +254,9 @@ This results in a mesh that has 4 concentric shells of cells at 25 m, followed b
 .. _refine_curve:
 
 Refine by curves
-^^^^^^^^^^^^^^^^
+################
 
-This method refines an octree mesh along the segments of a ``Curve`` object, adding cells as concentric cylinders (tubes).
-
-.. automethod:: grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_curve
-
-Example
-#######
+This method refines an octree mesh along the segments of a ``Curve`` object, adding cells as concentric cylinders (tubes). It relies on the :meth:`~grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_curve` method.
 
 In the example below, the mesh is refined along a closed curve. The parameters are as follows:
 
@@ -277,16 +272,9 @@ This results in a mesh with 4 concentric cylinders of cells at 25 m, followed by
 Refine by surface
 ^^^^^^^^^^^^^^^^^
 
-The function is used to refine an octree mesh on a triangulated surface in 3D. It is especially useful for refining meshes along geological features, such as faults and geological contacts.
-
-
-.. automethod:: grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_triangulation
-
-Example
-#######
+The function is used to refine an octree mesh on a triangulated surface in 3D. It is especially useful for refining meshes along geological features, such as faults and geological contacts. It relies on the :meth:`~grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_triangulation` method.
 
 In the example below, the mesh is refined around a spherical shell. The parameters are as follows:
-
 
 .. image:: images/octree_surface.png
   :width: 800
@@ -299,13 +287,7 @@ This results in shell of 4 cells at 25 m, surrounded by a shell of 4 cells at 50
 Refine as horizon
 ^^^^^^^^^^^^^^^^^
 
-This method refines an octree mesh along a surface layer, or horizon. It is a faster implementation then the :ref:`Refine by surface <refine_triangulation>` method, but it assumes the surface to be mostly horizontal (z-normal only). The surface creation relies on the ``scipy.spatial.Delaunay`` triangulation. This strategy is useful for refining the mesh on data collected along topography, such as gravity surveys. The additional parameter ``max_distance`` allows to limit the extent of refinement and avoid over-refinement in regions where the input points are sparse.
-
-.. automethod:: grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_surface
-
-
-Example
-#######
+This method refines an octree mesh along a surface layer, or horizon. It is a faster implementation then the It relies on the :meth:`~grid_apps.octree_creation.driver.OctreeDriver.refine_tree_from_triangulation` method, but it assumes the surface to be mostly horizontal (z-normal only). The surface creation relies on the ``scipy.spatial.Delaunay`` triangulation. This strategy is useful for refining the mesh on data collected along topography, such as gravity surveys. The additional parameter ``max_distance`` allows to limit the extent of refinement and avoid over-refinement in regions where the input points are sparse.
 
 In the example below, the mesh is refined along horizons defined by the vertices of Points object. The parameters are as follows:
 

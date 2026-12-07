@@ -44,8 +44,8 @@ There are two main sections that require inputs from the user:
 
 The entire octree creation process can be broken down into two main steps:
 
-- `Creating the base mesh (General Parameters) <mesh_creation>`_ that defines the outer extents, core cell and padding parameters.
-- `Refinining the grid (Optional Parameters) <refinements>`_ to increase the resolution of the mesh in specific regions based on a set of rules.
+- `Creating the base mesh (General Parameters) <mesh_creation>` that defines the outer extents, core cell and padding parameters.
+- `Refinining the grid (Optional Parameters) <refinements>` to increase the resolution of the mesh in specific regions based on a set of rules.
 
 .. _mesh_creation:
 
@@ -213,7 +213,7 @@ based on a set of rules.
     :width: 800
 
 Up to three refinement strategies can be applied to the mesh. In regions where no refinement is provided, the cell size will double in size until reaching
-the `minimum refinement <minimum_refinement>`_ level.
+the `minimum refinement <minimum_refinement>` level.
 
 For every refinement strategy, the user must specify the following parameters:
 
@@ -221,13 +221,13 @@ For every refinement strategy, the user must specify the following parameters:
     Geoh5 entity to be used for refinement. The type of the object dictates the method of refinement.
         - **Points** -> Add concentric shells of cells around each vertices.
 
-            Uses the `refine_tree_from_points <refine_points>`_ method.
+            Uses the `refine_tree_from_points <refine_points>` method.
         - **Curve** -> Add concentric cylinders of cells around each segment of the curve.
 
-            Uses the `refine_tree_from_curve <refine_curve>`_ method.
+            Uses the `refine_tree_from_curve <refine_curve>` method.
         - **Surface** -> Refine the mesh on the faces of a triangulated surface in 3D.
 
-            Uses the `refine_tree_from_triangulation <refine_triangulation>`_ method.
+            Uses the `refine_tree_from_triangulation <refine_triangulation>` method.
 
 - **Levels**:
     List of integers defining the number of cells requested at each octree level.
@@ -236,7 +236,7 @@ For every refinement strategy, the user must specify the following parameters:
         [1^{st}, 2^{nd}, 3^{rd}, ...]
 
 - [Optional] **Use as horizon**:
-    If checked, the object is used as an horizon with the `refine_tree_from_surface <refine_surface>`_ method instead of the default method.
+    If checked, the object is used as an horizon with the `refine_tree_from_surface <refine_surface>` method instead of the default method.
     The vertices of the object are converted to a Delaunay surface, which is then used to refine the mesh as
     layers of cells below the surface.
 
@@ -320,7 +320,7 @@ Refine as horizon
 ^^^^^^^^^^^^^^^^^
 
 This method refines an octree mesh along a surface layer, or horizon. It is a faster
-implementation then the `Refine by surface <_refine_triangulation>`_ method, but it assumes the surface
+implementation then the `Refine by surface <_refine_triangulation>` method, but it assumes the surface
 to be mostly horizontal (z-normal only). The surface creation relies on the ``scipy.spatial.Delaunay`` triangulation.
 This strategy is useful for refining the mesh on data collected along topography,
 such as gravity surveys. The additional parameter ``max_distance`` allows to limit the extent of refinement and avoid

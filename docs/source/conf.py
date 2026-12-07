@@ -68,6 +68,7 @@ issues_github_path = f"mirageoscience/{package_name}"
 autodoc_typehints = "signature"
 
 autodoc_mock_imports = [
+    "curve_apps",
     "discretize",
     "geoapps_utils",
     "geoh5py",

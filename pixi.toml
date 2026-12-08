@@ -52,6 +52,10 @@ runtime-py313 = { features = ["py313", "mira-pypi", "conda-rt"], solve-group = "
 runtime-py314 = { features = ["py314", "mira-pypi", "conda-rt"], solve-group = "py314" }
 docs = { features = ["py314", "docs"], no-default-feature = true }
 
+[constraints]
+# Conda security floors
+python = ">=3.12.16,<3.13|>=3.13.18,<3.14|>=3.14.10"  # CVE-2026-115557
+
 [feature.py312.dependencies]
 python = "3.12.*"
 

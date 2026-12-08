@@ -8,7 +8,7 @@ Setup for development
 Prerequisites
 ^^^^^^^^^^^^^
 
-* **Pixi and uv:** Install `Pixi <https://pixi.sh/>`_ 0.84.2 and external
+* **Pixi and uv:** Install `Pixi <https://pixi.sh/>`_ >=0.86 and external
   `uv <https://docs.astral.sh/uv/>`_. Keep both commands on ``PATH``; uv is not
   installed by Pixi.
 * **Git LFS:** This repository uses Git LFS. Follow GitHub's `installation
@@ -29,7 +29,7 @@ Prerequisites
 
 .. note:: External contributors using Pixi
 
-   If you do not have Mira Artifactory credentials, comment out ``index-url``
+   If you do not have Mira Artifactory credentials, comment out ``extra-index-urls``
    under ``[feature.mira-pypi.pypi-options]`` in ``pixi.toml``, then run
    ``pixi lock``. Packages configured with version references will resolve from
    public PyPI if the required versions are available there; packages configured
@@ -97,7 +97,7 @@ Install `prek <https://prek.j178.dev/>`_ and use the existing hook configuration
     prek install -t prepare-commit-msg -t commit-msg -t pre-commit -f --prepare-hooks
     prek run --all-files
 
-The local pylint hook runs in the locked ``py312`` environment.
+The local pylint hook runs in the ``default`` environment as-is.
 
 Test layout
 ^^^^^^^^^^^

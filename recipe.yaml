@@ -32,8 +32,8 @@ requirements:
   run:
     - python >=${{ python_min }}
     # Mira packages
-    - geoh5py >=0.14.0b1, 0.14.*
-    - geoapps-utils >=0.8.0b1, 0.8.*
+    - geoh5py >=0.14.0rc1, 0.14.*
+    - geoapps-utils >=0.8.0rc1, 0.8.*
     # other direct dependencies
     - discretize 0.12.*
     - numpy 2.4.*
@@ -41,6 +41,7 @@ requirements:
     - scipy 1.17.*
   run_constraints:
     # Security floors for transitive dependencies:
+    - python >=3.12.16,<3.13|>=3.13.18,<3.14|>=3.14.10  # CVE-2026-115557
     - pillow >=13.0.0  # GHSA-wqgw-9xfh-qf2g
 
 tests:

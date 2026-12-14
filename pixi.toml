@@ -112,20 +112,21 @@ sphinx-issues = "*"
 sphinx-rtd-theme = "*"
 sphinxcontrib-googleanalytics = "*"
 
-[feature.docs.tasks._install-no-deps]
-cmd = "uv pip install --python \"$CONDA_PREFIX\" --no-deps ."
-
 [feature.docs.tasks.build-docs]
 args = [
     { arg = "builder", default = "html" },
     { arg = "outputdir", default = "docs/_build" },
 ]
-depends-on = ["_install-no-deps"]
+depends-on = ["_self-install-no-deps"]
 cmd = "sphinx-build -T -b {{builder}} docs/source {{outputdir}}/{{builder}}"
 
-[tasks.install]
+[tasks._self-install-no-deps]
+cmd = "uv pip install --python \"$CONDA_PREFIX\" --no-deps -e ."
+
+[tasks.self-install]
 description = "Install the local package in editable mode and verify dependency compatibility"
-cmd = "uv pip install --python \"$CONDA_PREFIX\" --no-deps --editable . && uv pip check --python \"$CONDA_PREFIX\""
+depends-on = ["_self-install-no-deps"]
+cmd = "uv pip check --python \"$CONDA_PREFIX\""
 
 [tasks.test-pyvers]
 description = "Run tests across supported Python versions"

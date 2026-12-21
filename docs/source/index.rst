@@ -14,7 +14,6 @@ The result is exported directly to ``geoh5`` format for visualization in
 .. toctree::
    :maxdepth: 2
 
-   getting_started
    usage
    applications
    api/grid_apps

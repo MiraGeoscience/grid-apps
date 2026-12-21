@@ -38,10 +38,6 @@ grid-apps
 =========
 The **grid-apps** library offers tools for the creation and manipulation of grid objects (Octree, BlockModel, Grid2D, DrapeModel) using various Python libraries and `geoh5py <https://mirageoscience-geoh5py.readthedocs-hosted.com/>`_.
 
-.. contents:: Table of Contents
-   :local:
-   :depth: 3
-
 Documentation
 ^^^^^^^^^^^^^
 `Online documentation <https://mirageoscience-grid-apps.readthedocs-hosted.com/en/latest/>`_
@@ -49,104 +45,16 @@ Documentation
 
 Installation
 ^^^^^^^^^^^^
-**grid-apps** is currently written for Python 3.12 or higher.
+**grid-apps** is a Python package published on PyPI and conda-forge.
 
-Install Conda
--------------
+It can be installed in the usual way with ``pip``, ``uv``, or ``conda``::
 
-To install **grid-apps**, you need to install **Conda** first.
+    pip install grid-apps
+    uv pip install grid-apps
+    conda install -c conda-forge grid-apps
 
-We recommend to install **Conda** using `miniforge`_.
-
-.. _miniforge: https://github.com/conda-forge/miniforge
-
-Quick installation
--------------------
-
-To install (or re-install) a conda environment to run **grid-apps**, simply execute the **install.bat** file.
-
-To install in editable mode, so that changes in the source code are immediately reflected in the
-running application, execute with the ``-e`` option: ``install.bat -e``.
-
-.. warning::
-
-    In editable mode, the source folder must not be moved or deleted after installation.
-
-
-Manual installation
--------------------
-
-You should not install the package directly with ``pip``, as the app requires conda packages to run.
-
-First create a Conda environment with all the required dependencies,
-then activate it and install the package in this environment using
-``pip install --no-deps ...``
-
-See instructions below for more details and options.
-
-Prepare a Conda environment with dependencies
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-You can create a Conda environment with all the required dependencies ``conda`` and the ``.lock``
-files from a conda prompt::
-
-    $ conda env create --solver libmamba -n my-env -f environments/[the_desired_env].lock.yml
-
-.. note::
-
-    The package itself is not install yet in the Conda environment. See following instructions.
-
-.. warning::
-
-    All the following ``pip`` commands are meant to be executed in the Conda environment you just created.
-    Activate it with::
-
-    $ conda activate my-env
-
-From PyPI
-~~~~~~~~~
-
-To install the **grid-apps** package published on PyPI::
-
-    $ pip install --no-deps -U grid-apps
-
-From a Git tag or branch
-~~~~~~~~~~~~~~~~~~~~~~~~
-If the revision of the package is not on PyPI yet, you can install it from a Git tag::
-
-    $ pip install --no-deps -U --force-reinstall https://github.com/MiraGeoscience/grid-apps/archive/refs/tags/TAG.zip
-
-Or to install the latest changes available on a given Git branch::
-
-    $ pip install --no-deps -U --force-reinstall https://github.com/MiraGeoscience/grid-apps/archive/refs/heads/BRANCH.zip
-
-.. note::
-
-    The ``--force-reinstall`` option is used to make sure the updated version
-    of the sources is installed, and not the cached version, even if the version number
-    did not change.
-
-    The ``-U`` or ``--upgrade`` option is used to make sure to get the latest version,
-    on not merely reinstall the same version.
-
-    The option ``--no-deps`` is used to avoid installing the dependencies with pip,
-    as they have dependencies are already installed within the **Conda environment**.
-
-From a local copy of the sources
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-If you have a git clone of the package sources locally, you can install **grid-apps** from the
-local copy of the sources. At the root of the sources, you will find a ``pyproject.toml`` file.
-
-Change directory to the root of the sources::
-
-    $ cd path/to/project_folder_with_pyproject_toml
-
-Then run::
-
-    $ pip install --no-deps -U --force-reinstall .
-
-Or in **editable mode**, so that you can edit the sources and see the effect immediately at runtime::
-
-    $ pip install --no-deps -U --force-reinstall -e .
+It can also be installed with ``pip`` or ``uv`` by pointing either to a local source directory
+or to a Git reference (branch or tag). See the pip or uv documentation for details.
 
 Setup for development
 ^^^^^^^^^^^^^^^^^^^^^
@@ -158,7 +66,7 @@ License
 ^^^^^^^
 MIT License
 
-Copyright (c) 2024-2025 Mira Geoscience
+Copyright (c) 2024-2026 Mira Geoscience Ltd.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -192,7 +100,3 @@ Third Party Software notices and/or additional terms and conditions are located 
 Trademarks
 ^^^^^^^^^^
 "Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation.
-
-Copyright
-^^^^^^^^^
-Copyright (c) 2024-2026 Mira Geoscience Ltd.

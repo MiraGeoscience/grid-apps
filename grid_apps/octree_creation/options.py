@@ -62,7 +62,7 @@ class OctreeOptions(Options):
     conda_environment: str = "grid_apps"
     objects: Points
     depth_core: float = 500.0
-    ga_group_name: str = "Octree Mesh"  # TODO: Alias this in uijson (mesh_name)
+    ga_group_name: str = "Octree Mesh"
     diagonal_balance: bool = True
     minimum_level: int = 8
     u_cell_size: float = 25.0
@@ -196,9 +196,12 @@ def collect_refinements_from_dict(data: dict) -> list[dict | None]:
         for param in ["object", "levels", "horizon", "distance"]:
             name = f"refinement_{param}" if param == "object" else param
             refinement_name = f"Refinement {identifier} {param}"
-            refinement_params[name] = data.get(refinement_name, None)
+            value = data.get(refinement_name, None)
 
-        if refinement_params["refinement_object"] is None:
+            if value is not None:
+                refinement_params[name] = value
+
+        if refinement_params.get("refinement_object", None) is None:
             refinements.append(None)
         else:
             refinements.append(refinement_params)
@@ -209,4 +212,4 @@ def refinement_identifiers(data: dict) -> list[str]:
     """Return identifiers for active refinements (object not none)."""
     refinements = [k for k in data if "Refinement" in k]
     active = [k for k in refinements if "object" in k]
-    return np.unique([k.split(" ")[1] for k in active])
+    return sorted({k.split(" ")[1] for k in active})

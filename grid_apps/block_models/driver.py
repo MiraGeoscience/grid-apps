@@ -22,6 +22,7 @@ from geoh5py.workspace import Workspace
 from scipy.spatial import cKDTree
 
 from grid_apps.block_models.options import BlockModelOptions
+from grid_apps.utils import tensor_to_block_model
 
 
 logger = logging.getLogger(__name__)
@@ -30,24 +31,11 @@ logger = logging.getLogger(__name__)
 class Driver(BaseDriver):
     """
     Create BlockModel from parameters.
-
-    :param parameters: BlockModelOptions or InputFile containing the parameters.
     """
 
     _params_class = BlockModelOptions
 
     def run(self):
-        """Create an octree mesh from input values."""
-        with fetch_active_workspace(self.params.geoh5, mode="r+"):
-            logger.info("Creating BlockModel mesh from parameters . . .")
-            block = self.make_grid()
-            output = self.params.out_group or block
-            self.update_monitoring_directory(output)
-            logger.info("Done.")
-
-        return block
-
-    def make_grid(self):
         """
         Make block model object from input data.
         """
@@ -72,12 +60,6 @@ class Driver(BaseDriver):
 
             if self.params.output.out_group is not None:
                 block_model.parent = self.params.output.out_group
-
-            # Try to recenter on nearest
-            # Find nearest cells
-            if block_model.centroids is None:
-                raise ValueError("Block model has no centroids.")
-                # TODO: Remove once GEOPY-1602 is merged
 
             neighbor_distances, neighbor_indices = tree.query(block_model.centroids)
             nearest_neighbor = np.argmin(neighbor_distances)
@@ -189,14 +171,7 @@ class Driver(BaseDriver):
             expansion_factor=expansion_factor,
         )
 
-        object_out = BlockModel.create(
-            workspace,
-            origin=[mesh.x0[0], mesh.x0[1], mesh.x0[2] + mesh.h[2].sum()],
-            u_cell_delimiters=mesh.nodes_x - mesh.x0[0],
-            v_cell_delimiters=mesh.nodes_y - mesh.x0[1],
-            z_cell_delimiters=-(mesh.x0[2] + mesh.h[2].sum() - mesh.nodes_z[::-1]),
-            name=name,
-        )
+        object_out = tensor_to_block_model(workspace, mesh, name=name)
 
         return object_out
 

@@ -14,21 +14,23 @@ import pytest
 from discretize import TreeMesh
 from geoh5py import Workspace
 from geoh5py.objects import BlockModel, Curve, Octree, Points
+from pydantic import ValidationError
 from pytest import raises
 
 from grid_apps.block_models.driver import Driver as BlockModelDriver
 from grid_apps.utils import (
-    block_model_to_discretize,
-    boundary_value_indices,
+    block_model_to_tensor,
     collocate_octrees,
     create_octree_from_octrees,
     densify_curve,
     find_endpoints,
+    get_boundary_active_cells,
     get_neighbouring_cells,
     get_octree_attributes,
     octree_2_treemesh,
     surface_strip,
     tensor_mesh_ordering,
+    tree_levels,
     treemesh_2_octree,
 )
 
@@ -134,17 +136,17 @@ def test_block_model_to_discretize(tmp_path):
             name="TestBlockModel",
         )
 
-        with raises(TypeError):
-            block_model_to_discretize("abc")
+        with raises(ValidationError):
+            block_model_to_tensor("abc")
 
-        tensor = block_model_to_discretize(block_model)
+        tensor = block_model_to_tensor(block_model)
         indices = tensor_mesh_ordering(block_model)
 
         # Check the shape of the discretized points
         np.testing.assert_allclose(block_model.centroids[indices], tensor.cell_centers)
 
 
-def test_tensor_boundary_value_indices(tmp_path):
+def test_tensor_get_boundary_active_cells(tmp_path):
     # Create a test block model
     h5file_path = tmp_path / f"{__name__}.geoh5"
     with Workspace.create(h5file_path) as workspace:
@@ -155,50 +157,74 @@ def test_tensor_boundary_value_indices(tmp_path):
             z_cell_delimiters=np.cumsum(np.ones(16)),
         )
 
-        tensor = block_model_to_discretize(block)
+        tensor = block_model_to_tensor(block)
 
         values = np.ones(tensor.n_cells)
-        values[int(tensor.n_cells / 2)] = 2
 
-        indices = boundary_value_indices(tensor, values, 2)
+        first_quadrant = np.all(tensor.cell_centers > 8, axis=1)
+        values[first_quadrant] = 2
 
-        assert indices.sum() == 7
+        indices = get_boundary_active_cells(tensor, values == 2)
 
         # Just for visual validation
         block.add_data(
             {
+                "model": {
+                    "values": values[np.argsort(tensor_mesh_ordering(block))],
+                },
                 "boundary_indices": {
                     "values": indices[np.argsort(tensor_mesh_ordering(block))],
-                }
+                },
             }
         )
+        assert indices.sum() == 127
 
 
-def test_octree_boundary_value_indices(tmp_path):
+def test_octree_get_boundary_active_cells(tmp_path):
     treemesh = TreeMesh([16, 16, 16])
     treemesh.refine(4, finalize=True)
     values = np.ones(treemesh.n_cells)
-    values[7] = 2
 
-    with pytest.raises(TypeError, match="Mesh must be an instance"):
-        indices = boundary_value_indices("abc", values, 2)
+    first_quadrant = np.all(treemesh.cell_centers > 0.5, axis=1)
+    values[first_quadrant] = 2
 
-    with pytest.raises(TypeError, match="Values must be a numpy array"):
-        indices = boundary_value_indices(treemesh, 123, 2)
+    with pytest.raises(ValidationError):
+        get_boundary_active_cells("abc", values == 2)
 
-    indices = boundary_value_indices(treemesh, values, 2)
+    with pytest.raises(ValidationError):
+        indices = get_boundary_active_cells(treemesh, True)
+
+    indices = get_boundary_active_cells(treemesh, values == 2)
+
+    assert indices.sum() == 169
+
+    # Repeat with horizontal boundary cells
+    indices_he = get_boundary_active_cells(treemesh, values == 2, horizontal_edges=True)
+    assert indices_he.sum() == 260
+
+    # Repeat with vertical boundary cells
+    indices_ve = get_boundary_active_cells(treemesh, values == 2, vertical_edges=True)
+    assert indices_ve.sum() == 218
+
     h5file_path = tmp_path / f"{__name__}.geoh5"
     with Workspace.create(h5file_path) as workspace:
         octree = treemesh_2_octree(workspace, treemesh, name="TestOctree")
         octree.add_data(
             {
+                "model": {
+                    "values": values,
+                },
                 "boundary_indices": {
                     "values": indices,
-                }
+                },
+                "horizontal_boundary": {
+                    "values": indices_he,
+                },
+                "vertical_boundary": {
+                    "values": indices_ve,
+                },
             }
         )
-
-    assert indices.sum() == 7
 
 
 def test_find_endpoints():
@@ -217,7 +243,7 @@ def test_find_endpoints():
 
 
 def test_surface_strip(tmp_path):
-    with Workspace.create(tmp_path / "test.geoh5") as workspace:
+    with Workspace.create(tmp_path / f"{__name__}.geoh5") as workspace:
         line = Points.create(
             workspace, vertices=np.array([[-1, 0, 0], [0, 0, 0], [1, 0, 0]])
         )
@@ -257,7 +283,7 @@ def test_not_implemented_negative():
 
 
 def test_collocate_octrees(tmp_path: Path):
-    with Workspace.create(tmp_path / "test.geoh5") as workspace:
+    with Workspace.create(tmp_path / f"{__name__}.geoh5") as workspace:
         local_mesh1 = TreeMesh(
             [[10] * 16, [10] * 16, [10] * 16], [1000, 0, 0], diagonal_balance=True
         )
@@ -366,7 +392,7 @@ def test_create_octree_from_octrees_errors():
 
 
 def test_densify_curve(tmp_path: Path):
-    with Workspace.create(tmp_path / "test.geoh5") as workspace:
+    with Workspace.create(tmp_path / f"{__name__}.geoh5") as workspace:
         curve = Curve.create(
             workspace,
             vertices=np.vstack([[0, 0, 0], [10, 0, 0], [10, 10, 0]]),
@@ -387,14 +413,10 @@ def test_get_neighbouring_cells():
     mesh.insert_cells([100, 100, 100], mesh.max_level, finalize=True)
     ind = mesh.get_containing_cells([95.0, 95.0, 95.0])
 
-    with pytest.raises(
-        TypeError, match=r"Input 'indices' must be a list or numpy.ndarray of indices\."
-    ):
+    with pytest.raises(ValidationError):
         get_neighbouring_cells(mesh, ind)
 
-    with pytest.raises(
-        TypeError, match=r"Input 'mesh' must be a discretize.TreeMesh object\."
-    ):
+    with pytest.raises(ValidationError):
         get_neighbouring_cells(1, [ind])
 
     neighbours = get_neighbouring_cells(mesh, [ind])
@@ -427,10 +449,7 @@ def test_get_octree_attributes_with_octree(setup_test_octree):
     workspace = Workspace()
     otree = treemesh_2_octree(workspace, treemesh)
     attributes = get_octree_attributes(otree)
-    assert np.all(
-        [otree.origin["x"], otree.origin["y"], otree.origin["z"]]
-        == attributes["origin"]
-    )
+    np.testing.assert_array_equal(otree.origin, attributes["origin"])
     assert np.all(
         [otree.u_count, otree.v_count, otree.w_count] == attributes["cell_count"]
     )
@@ -469,8 +488,43 @@ def test_octree_2_treemesh():
         np.testing.assert_allclose(tmesh.cell_centers, mesh.cell_centers)
 
 
+def test_tree_levels(tmp_path):
+    with Workspace.create(tmp_path / f"{__name__}.geoh5") as workspace:
+        mesh = Octree.create(
+            workspace,
+            name="test",
+            origin=[0, 0, 0],
+            u_count=8,
+            v_count=8,
+            w_count=8,
+            u_cell_size=10.0,
+            v_cell_size=20.0,
+            w_cell_size=40.0,
+            octree_cells=np.array(
+                [
+                    [0, 0, 0, 2],
+                    [2, 0, 0, 2],
+                    [0, 2, 0, 2],
+                    [2, 2, 0, 2],
+                    [0, 0, 2, 2],
+                    [2, 0, 2, 2],
+                    [0, 2, 2, 2],
+                    [2, 2, 2, 2],
+                    [4, 0, 0, 4],
+                    [0, 4, 0, 4],
+                    [4, 4, 0, 4],
+                ]
+            ),
+        )
+
+        levels = tree_levels(mesh)
+        assert levels[-1] == 1  # Largest cell
+        assert levels[0] == 2  # Medium size
+        assert np.all(levels < 3)  # No highest level
+
+
 def test_roundtrip_octree_conversion(tmp_path):
-    with Workspace.create(tmp_path / "test.geoh5") as workspace:
+    with Workspace.create(tmp_path / f"{__name__}.geoh5") as workspace:
         points = np.vstack(
             [
                 [10, 10, -10],
